@@ -38,6 +38,13 @@ export interface TamaNewsItem {
 
 export const TAMA_NEWS_ITEMS: TamaNewsItem[] = [
   {
+    title: '年末年始｜管理事務所は12/29〜1/3休業',
+    publishedAt: '2026-12-01',
+    sourceName: '公益財団法人東京都公園協会',
+    sourceUrl: 'https://www.tokyo-park.or.jp/reien/tama/news/2026/nbsp_nbsp_nbsp_nbsp_nbsp_nbsp_2024_12_1.html',
+    expiresAt: '2027-01-03',
+  },
+  {
     title: '令和8年度 都立霊園の補欠繰上げ状況（第1回）',
     publishedAt: '2026-11-06',
     sourceName: '公益財団法人東京都公園協会',
