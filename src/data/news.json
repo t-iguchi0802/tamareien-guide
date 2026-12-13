@@ -32,7 +32,18 @@
           "url": "https://www.gotokyo.org/jp/spot/1082/index.html"
         }
       ],
-      "published": true
+      "published": true,
+      "image": {
+        "src": "https://www.ktr.mlit.go.jp/ktr_content/content/000778629.jpg",
+        "alt": "都立浅間山公園から眺める府中の街並みと雪をかぶった富士山",
+        "note": "都立浅間山公園からの富士。国土交通省関東地方整備局「関東の富士見百景」選定地点の実景。",
+        "credit": {
+          "name": "国土交通省関東地方整備局ウェブサイト",
+          "sourceUrl": "https://www.ktr.mlit.go.jp/chiiki/fujimi0059.html",
+          "licenseName": "公共データ利用規約（第1.0版）",
+          "licenseUrl": "https://www.ktr.mlit.go.jp/guide/copyright.html"
+        }
+      }
     },
     {
       "slug": "2026-fuchu-art-museum-postal-art",
