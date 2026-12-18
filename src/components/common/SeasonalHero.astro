@@ -44,89 +44,124 @@ const season = seasonInTokyo();
 <style>
   .season-hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
+    background: linear-gradient(115deg, #162a40, #243e55 38%, #314653);
+    color: white;
+  }
+  .season-hero:before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 31rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    bottom: -23rem;
+    left: -12rem;
+    background: repeating-radial-gradient(circle, transparent 0 10px, #f4dfb219 10px 11px);
   }
   .season-hero__scene {
-    aspect-ratio: 1.65;
-    background: url('/images/editorial/magazine-scenes.webp') 0 0/200% 200%;
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    top: 50%;
+    width: 65%;
+    aspect-ratio: 1.5;
+    transform: translateY(-50%);
+    background: url('/images/editorial/seasonal-scenes.webp') 0 0 / 201% 201%;
+    mask-image: linear-gradient(to right, transparent, #000 28%);
   }
-  .season-hero[data-season='spring'] .season-hero__scene,
-  .season-hero[data-season='summer'] .season-hero__scene,
-  .season-hero[data-season='winter'] .season-hero__scene {
-    background-image: url('/images/editorial/seasonal-scenes.webp');
-  }
-  .season-hero[data-season='summer'] .season-hero__scene {
-    background-position: 100% 0;
-  }
-  .season-hero[data-season='winter'] .season-hero__scene {
+  [data-season='winter'] .season-hero__scene {
     background-position: 0 100%;
   }
+  [data-season='autumn'] .season-hero__scene {
+    background-image: url('/images/editorial/magazine-scenes.webp');
+  }
+  [data-season='summer'] .season-hero__scene {
+    background-position: 100% 0;
+  }
   .season-hero__copy {
-    position: absolute;
-    left: 20px;
-    bottom: 30px;
-    max-width: 90%;
-    padding: 20px 24px;
-    background: #fafaf8f5;
+    padding: 38px max(7%, calc((100% - 1220px) / 2));
+    min-height: clamp(285px, 23vw, 375px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
-  .season-hero__copy h1 {
-    font: 500 clamp(26px, 2.55vw, 38px)/1.6 var(--font-family-heading);
+  .season-hero__copy::before {
+    content: '';
+    width: 36px;
+    height: 2px;
+    background: #dfbc82;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-weight: 500;
+    color: white;
+    font-size: clamp(32px, 3.18vw, 53px);
+    line-height: 1.55;
+    letter-spacing: 0.09em;
+    margin: 12px 0 15px;
+  }
+  p {
+    font-size: 16px;
+    letter-spacing: 0.055em;
     margin: 0;
-    border-left: 3px solid var(--color-gold);
-    padding-left: 14px;
-    letter-spacing: 0.025em;
-  }
-  .season-hero__copy p {
-    font-size: 14px;
-    margin: 12px 0 0;
-    line-height: 1.8;
+    color: #f6f3ed;
   }
   .season-hero__caption {
     position: absolute;
-    bottom: 5px;
-    right: 8px;
-    font-size: 10px;
-    background: #24364bbd;
-    color: white;
-    padding: 1px 5px;
+    bottom: 10px;
+    right: 14px;
+    font-size: 11px;
+    padding: 1px 6px;
+    background: #162639aa;
   }
-  .season-hero--wide {
-    margin-bottom: 24px;
-  }
-  .season-hero--wide .season-hero__scene {
-    aspect-ratio: auto;
-    height: clamp(300px, 32vw, 420px);
-    background-size: 200% auto;
-  }
-  .season-hero--wide .season-hero__copy {
-    left: max(24px, calc((100% - 1000px) / 2));
-  }
-  @media (max-width: 767px) {
-    .season-hero--wide .season-hero__scene {
-      height: 220px;
-    }
-    .season-hero--wide .season-hero__copy {
-      left: 16px;
+  @media (max-width: 999px) {
+    .season-hero__copy {
+      padding: 30px 4vw;
+      min-height: 270px;
     }
     .season-hero__scene {
-      aspect-ratio: 1.8;
+      mask-image: linear-gradient(to right, transparent, #000 42%);
     }
-    .season-hero__copy {
-      left: 16px;
-      bottom: 24px;
-      padding: 12px 16px;
-    }
-    .season-hero__copy h1 {
-      font-size: 25px;
-      padding-left: 10px;
-    }
-    .season-hero__copy p {
-      display: none;
+    p {
+      font-size: 14px;
     }
   }
-  @media (max-width: 359px) {
-    .season-hero__copy h1 {
-      font-size: 22px;
+  @media (max-width: 720px) {
+    .season-hero__copy {
+      min-height: clamp(274px, 74vw, 360px);
+      justify-content: flex-end;
+      padding: 28px 6% 21px;
+    }
+    .season-hero__scene {
+      width: 100%;
+      transform: none;
+      top: 0;
+      mask-image: linear-gradient(to bottom, #000 10%, transparent 94%);
+    }
+    .season-hero:after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(35deg, #16283dbd, transparent 82%);
+    }
+    h1 {
+      font-size: clamp(26px, 7.35vw, 36px);
+      line-height: 1.43;
+      margin: 6px 0 9px;
+      text-shadow: 0 1px 6px #10223777;
+    }
+    .season-hero__caption {
+      top: 7px;
+      bottom: auto;
+      right: 7px;
+      font-size: 10px;
+    }
+    p {
+      font-size: clamp(12px, 3.55vw, 15px);
+      letter-spacing: 0;
     }
   }
 </style>

@@ -13,6 +13,19 @@ import { PURPOSE_GROUPS } from './serviceLabels';
 import { isFilterableStatus } from '../../lib/data/verificationStatus';
 import BusinessGrid from './BusinessGrid.astro';
 
+const icons: Record<string, string> = {
+  build:
+    'M5 42H43V37H5ZM10 37V31H38V37M15 31V9L19 6H29L33 9V31M24 13V24M7 31V25H11V31M37 31V25H41V31',
+  repair:
+    'M7 15L15 7L21 13L24 12L34 22L28 28L18 18L17 21ZM24 24L8 40L12 44L28 28M38 4V14M33 9H43M36 31V43M30 37H42',
+  closure: 'M9 21V6H31L39 14V25M31 6V14H39M16 15H24M16 21H31M5 32H39L34 27M42 39H8L13 44',
+  interment:
+    'M24 7H7V42H38V26M15 16H21M15 23H19M15 34H30M23 28L25 21L39 7L44 12L30 26ZM35 11L40 16',
+  care: 'M7 18H35L32 41H10ZM10 18C10 0 32 0 32 18M9 25H34M14 30V35M21 30V35M28 30V35M39 5V15M34 10H44',
+  visit:
+    'M24 27C12 27 7 19 7 12Q16 11 24 22Q32 11 41 12C41 19 36 27 24 27ZM17 14Q19 8 24 4Q29 8 31 14M24 26V44M24 41Q13 42 9 32Q19 31 24 41M24 37Q31 29 39 31Q34 39 24 37',
+};
+
 interface Props {
   businesses: Business[];
   mode: 'inline' | 'link';
@@ -68,6 +81,19 @@ const businessFilterData = businesses.map((business) => ({
             <span class="purpose-card__checkbox" aria-hidden="true">
               <span class="purpose-card__checkbox-check">✓</span>
             </span>
+            <svg
+              viewBox="0 0 48 48"
+              width="44"
+              height="44"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={icons[group.id]} />
+            </svg>
             <span class="purpose-card__heading">{group.heading}</span>
           </button>
         ))
@@ -318,227 +344,176 @@ const businessFilterData = businesses.map((business) => ({
 
 <style>
   .service-filter {
-    display: flex;
-    flex-direction: column;
+    text-align: center;
   }
-
   .service-filter__heading {
-    margin: 0 0 var(--space-2);
-    font-family: var(--font-family-heading);
+    font-size: clamp(24px, 2.18vw, 34px);
+    letter-spacing: 0.035em;
+    margin: 0 0 6px;
   }
-
   .service-filter__hint {
-    margin: 0 0 var(--space-3);
+    margin: 0 auto 22px;
     color: var(--color-stone-text);
-    font-size: var(--font-size-label);
+    font-size: 15px;
+    text-wrap: balance;
   }
-
   .service-filter__purpose-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: 12px;
   }
-
   .purpose-card {
     display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 54px;
-    padding: 0.75rem 0.9rem;
-    border: 1.5px solid var(--color-stone-line);
-    border-radius: var(--radius-card);
-    background: #fff;
-    color: var(--color-text);
-    text-align: left;
-    font: inherit;
-    cursor: pointer;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .purpose-card:hover {
-    border-color: var(--color-accent);
-    box-shadow: 0 3px 10px rgba(41, 44, 41, 0.08);
-  }
-
-  .purpose-card:focus-visible {
-    outline: 3px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  .purpose-card.is-selected {
-    border: 2px solid var(--color-accent);
-    background: var(--color-tint-green-bg);
-  }
-
-  .purpose-card__checkbox {
-    display: inline-flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: center;
-    flex: 0 0 22px;
-    width: 22px;
-    height: 22px;
-    border: 2px solid var(--color-stone-line);
-    border-radius: 5px;
-    background: #fff;
-    color: #fff;
-    font-size: 0.9rem;
-    font-weight: 800;
-    line-height: 1;
+    align-items: center;
+    gap: 9px;
+    position: relative;
+    padding: 18px 3px 15px;
+    border: 1px solid #d2ccc2;
+    background: #fffefa;
+    color: var(--color-accent);
+    font-weight: 600;
+    font-size: clamp(15px, 1.28vw, 18px);
+    line-height: 1.5;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
   }
-
+  .purpose-card:hover {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+  }
+  .purpose-card.is-selected {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .purpose-card__checkbox {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 1px solid #a8a39b;
+    color: white;
+    font-size: 14px;
+    line-height: 17px;
+  }
   .purpose-card__checkbox-check {
     opacity: 0;
   }
-
-  .purpose-card.is-selected .purpose-card__checkbox {
-    border-color: var(--color-accent);
+  .is-selected .purpose-card__checkbox {
     background: var(--color-accent);
+    border-color: var(--color-accent);
   }
-
-  .purpose-card.is-selected .purpose-card__checkbox-check {
+  .is-selected .purpose-card__checkbox-check {
     opacity: 1;
   }
-
-  .purpose-card__heading {
-    min-width: 0;
-    font-family: var(--font-family-heading);
-    font-weight: 700;
-    font-size: 0.98rem;
-    line-height: 1.3;
-  }
-
   .service-filter__result {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-5);
-    padding: var(--space-4);
-    border: 1px solid var(--color-stone-line);
-    border-radius: var(--radius-card);
-    background: var(--color-stone-surface);
-  }
-
-  .service-filter__result-label {
-    width: 100%;
-    margin: 0;
-    font-family: var(--font-family-heading);
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .service-filter__result-text {
-    margin: 0;
-    font-size: 1.02rem;
-  }
-
-  .service-filter__result-text strong {
-    margin-inline: 0.25em;
-    font-family: var(--font-family-heading);
-    font-size: 1.3rem;
-    color: var(--color-accent-deep);
-  }
-
-  .service-filter__clear {
-    min-height: var(--tap-target-min);
-    padding: 0.3em 0.4em;
-    border: 0;
-    background: transparent;
-    color: var(--color-accent);
-    text-decoration: underline;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .service-filter__clear[hidden] {
-    display: none;
-  }
-
-  .service-filter__cta {
-    display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: var(--tap-target-min);
-    margin-left: auto;
-    padding: 0.6em 1.4em;
-    border-radius: var(--radius-pill);
-    background: var(--color-accent);
-    color: var(--color-surface);
-    font-weight: 700;
-    text-decoration: none;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 18px 0 0;
   }
-
+  .service-filter__result-label {
+    font: 600 17px/1.4 var(--font-family-heading);
+    margin: 0;
+    padding-right: 14px;
+    border-right: 1px solid #c6bdae;
+  }
+  .service-filter__result-text {
+    margin: 0;
+    color: var(--color-accent);
+    font-size: 16px;
+  }
+  .service-filter__result-text strong {
+    font: 600 24px/1.2 var(--font-family-heading);
+    margin-inline: 0.3em;
+  }
+  .service-filter__clear {
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    text-decoration: underline;
+    color: var(--color-accent);
+    font-size: 15px;
+  }
+  .service-filter__cta {
+    background: var(--color-accent);
+    color: white;
+    padding: 13px;
+    flex: 1 1 235px;
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-radius: 2px;
+  }
   .service-filter__cta:hover {
     background: var(--color-accent-deep);
   }
-
-  .service-filter__noscript {
-    color: var(--color-stone-text);
-    font-size: var(--font-size-label);
+  .service-filter__cta::after {
+    content: '';
+    display:inline-block;
+    margin-left: 12px;
+    width: 0.52em;
+    height: 0.52em;
+    border-top: 1.5px solid;
+    border-right: 1.5px solid;
+    transform: translateY(-0.08em) rotate(45deg);
+    color: #ebd2a4;
   }
-
   @media (max-width: 767px) {
-    .service-filter__heading {
-      margin-bottom: 0.2rem;
-      font-size: 1.15rem;
-    }
-
-    .service-filter__hint {
-      margin-bottom: var(--space-2);
-      font-size: 0.8rem;
-      line-height: 1.45;
-    }
-
     .service-filter__purpose-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.45rem;
+      gap: 8px;
     }
-
+    .service-filter__heading {
+      font-size: clamp(19px, 5.3vw, 24px);
+      letter-spacing: 0;
+    }
+    .service-filter__hint {
+      font-size: 14px;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
     .purpose-card {
-      min-height: 48px;
-      padding: 0.55rem 0.6rem;
-      gap: 0.45rem;
+      gap: 5px;
+      font-size: clamp(14px, 3.9vw, 17px);
+      padding: 10px 1px;
     }
-
+    .purpose-card svg {
+      width: 34px;
+      height: 34px;
+    }
     .purpose-card__checkbox {
-      flex-basis: 20px;
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
+      line-height: 14px;
+      right: 7px;
+      top: 7px;
+      font-size: 12px;
     }
-
-    .purpose-card__heading {
-      font-size: 0.86rem;
-      line-height: 1.2;
-      white-space: nowrap;
-    }
-
-    .service-filter__result {
-      margin-top: var(--space-4);
-      padding: var(--space-3) var(--space-4);
-    }
-
     .service-filter__result-label {
-      font-size: 0.92rem;
+      font-size: 15px;
+      padding-right: 10px;
     }
-
-    .service-filter__result-text {
-      width: 100%;
-      font-size: 0.9rem;
+    .service-filter__result {
+      margin-top: 11px;
+      gap: 6px 12px;
     }
-
-    .service-filter__result-text strong {
-      font-size: 1.18rem;
-    }
-
     .service-filter__cta {
-      flex: 1 1 100%;
-      margin-left: 0;
+      flex-basis: 100%;
+      padding: 10px;
+      font-size: 16px;
     }
-  }
-
-  @media (max-width: 360px) {
-    .purpose-card__heading {
-      font-size: 0.8rem;
+    .service-filter__result-text {
+      font-size: 14px;
+    }
+    .service-filter__result-text strong {
+      font-size: 21px;
     }
   }
 </style>
