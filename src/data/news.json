@@ -2,6 +2,45 @@
   "schemaVersion": "1.0.0",
   "articles": [
     {
+      "slug": "2026-nogawa-park-frost-flowers",
+      "title": "多磨霊園の近くで「氷の花」を探す朝｜野川公園が12月24〜27日に早朝開園",
+      "category": "area_feature",
+      "publishedAt": "2026-12-19",
+      "summary": "2026年12月24〜27日、都立野川公園の自然観察園が8時30分に早朝開園。シモバシラの見どころと、雨天時の開園時間を紹介します。",
+      "body": [
+        "年末の墓参りに出かけるなら、少し早起きして、先に野川公園へ。自然観察園では、冷え込んだ朝に、シモバシラという植物の枯れた茎の根元に氷の結晶ができることがあります。白い花びらのように見えますが、花ではなく氷です。早く着いても、気温などの条件次第では見られないことがあります。",
+        "早朝開園は12月24日（木）〜27日（日）の4日間。 8:30〜16:30で、無料・申込不要です。雨の日は早朝開園が中止となり、通常どおり9:30に開きます。電車なら、西武多摩川線の多磨駅または新小金井駅から公園まで徒歩約15分。自然観察園の入口は野川公園の園内図で確認できます。霊園へ向かうときは、墓所の区画に合わせて多磨霊園の入口と行き方をご確認ください。"
+      ],
+      "sourceName": "野川公園の早朝開園案内",
+      "sourceUrl": "https://musashinoparks.com/event/event-7380/",
+      "additionalSources": [
+        {
+          "name": "公園の公式アクセス",
+          "url": "https://www.tokyo-park.or.jp/park/nogawa/"
+        },
+        {
+          "name": "野川公園の園内図（PDF）",
+          "url": "https://musashinoparks.com/wp/wp-content/themes/musashino/common/pdf/kouen/nogawa_map2023.pdf"
+        },
+        {
+          "name": "多磨霊園の入口と行き方",
+          "url": "https://tamareien-guide.jp/access/"
+        }
+      ],
+      "published": true,
+      "image": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/%E9%87%8E%E5%B7%9D%E8%87%AA%E7%84%B6%E5%9C%92_%E5%85%A5%E5%8F%A3.jpg/960px-%E9%87%8E%E5%B7%9D%E8%87%AA%E7%84%B6%E5%9C%92_%E5%85%A5%E5%8F%A3.jpg",
+        "alt": "野川公園自然観察園の入口の実景",
+        "note": "2023年4月撮影。氷の花の写真ではありません。",
+        "credit": {
+          "name": "Kirin7739／Wikimedia Commons",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%87%8E%E5%B7%9D%E8%87%AA%E7%84%B6%E5%9C%92_%E5%85%A5%E5%8F%A3.jpg",
+          "licenseName": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      }
+    },
+    {
       "slug": "2026-sengenyama-park-winter-fuji",
       "title": "多磨霊園から浅間山公園へ｜橋を渡って冬の富士山探し",
       "category": "area_feature",
