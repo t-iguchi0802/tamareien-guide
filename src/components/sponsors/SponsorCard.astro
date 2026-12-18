@@ -18,13 +18,10 @@ const fallbackScene = {
 };
 const href = profile ?? sponsor?.destinationUrl ?? topic.path;
 const external = !!sponsor && !profile;
-const heading = sponsor
-  ? sponsor.tagline || (sponsor.headline !== sponsor.name && sponsor.headline) || sponsor.summary
-  : topic.title;
 ---
 
 <a
-  class="feature"
+  class:list={['feature', { 'feature--advert': !!sponsor }]}
   href={href}
   target={external ? '_blank' : undefined}
   rel={sponsor ? 'sponsored noopener noreferrer' : undefined}
@@ -49,11 +46,34 @@ const heading = sponsor
         />
       )
     }
-    {sponsor && <span class="ad">PR</span>}
+    {sponsor && <span class="ad">{business ? 'PR' : '広告'}</span>}
     {sponsor && (!sponsor.image || sponsor.imageIsPlaceholder) && <small>イメージ</small>}
   </span>
-  <span class="category">{sponsor?.name ?? topic.tag}</span>
-  <strong>{heading}</strong>
+  {
+    sponsor ? (
+      <div class="advert-body">
+        {sponsor.area && <span class="category">{sponsor.area}</span>}
+        <strong>{sponsor.headline || sponsor.name}</strong>
+        <span class="message">{sponsor.tagline || sponsor.summary}</span>
+        {sponsor.byline && <span class="byline">{sponsor.byline}</span>}
+        {sponsor.highlight && <span class="highlight">{sponsor.highlight}</span>}
+        {sponsor.serviceTags?.length ? (
+          <ul>
+            {sponsor.serviceTags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    ) : (
+      <>
+        <>
+          <span class="category">{topic.tag}</span>
+          <strong>{topic.title}</strong>
+        </>
+      </>
+    )
+  }
   <span class="next"
     >{
       profile
@@ -175,6 +195,94 @@ const heading = sponsor
     }
     .visual {
       aspect-ratio: 1.54;
+    }
+  }
+
+  .feature--advert {
+    border: 1px solid var(--color-gold);
+    background: white;
+  }
+  .advert-body {
+    padding: 10px 11px;
+    line-height: 1.55;
+  }
+  .advert-body strong {
+    display: block;
+    letter-spacing: 0;
+    font-size: clamp(16px, 1.27vw, 20px);
+  }
+  .advert-body .category {
+    display: block;
+    margin: 0 0 3px;
+    font-size: 13px;
+  }
+  .message,
+  .byline,
+  .highlight {
+    display: block;
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .byline {
+    font-size: 13px;
+    color: #524d45;
+  }
+  .highlight {
+    color: #714b1a;
+    background: #f6f1e8;
+    padding: 4px 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  ul {
+    padding: 0;
+    margin: 8px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    gap: 3px 5px;
+  }
+  li {
+    font-size: 12px;
+    background: var(--color-accent-soft);
+    padding: 2px 4px;
+  }
+  .feature--advert .next {
+    padding: 9px 12px;
+    background: var(--color-accent);
+    color: white;
+    font-weight: 600;
+    min-height: 44px;
+  }
+  .feature--advert .next span {
+    color: #ecd19b;
+  }
+  .feature:not(.feature--advert) .visual {
+    flex-grow: 1;
+    min-height: 0;
+  }
+  .feature:not(.feature--advert) .visual:before {
+    background-size: max(202%, 305cqh) auto;
+  }
+  .feature:not(.feature--advert) .visual {
+    container-type: size;
+    width: 100%;
+    min-height: 0;
+    flex-shrink: 0;
+  }
+  @media (max-width: 600px) {
+    .advert-body {
+      padding: 8px;
+    }
+    .advert-body strong {
+      font-size: clamp(14px, 3.9vw, 17px);
+    }
+    .byline,
+    .highlight {
+      font-size: 12px;
+    }
+    .message {
+      font-size: 13px;
     }
   }
 </style>

@@ -159,7 +159,7 @@ export function resetSponsorDatasetCache(): void {
 }
 
 /**
- * 運営会社の案内も含め、ビルド時点で有効な掲載データを日本の日付で抽出。
+ * ビルド時点で有効な掲載データを日本の日付で抽出。
  *
  * 「有効」の条件（すべて満たす場合のみ表示対象）:
  *   - active === true
@@ -181,13 +181,7 @@ function currentCampaigns(today: Date): Sponsor[] {
     .sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
-const operatorServiceId = 'sunarrows_mitaka_anshin';
-
-export function getOperatorService(today = new Date()) {
-  return currentCampaigns(today).find((s) => s.id === operatorServiceId);
-}
-
-// 運営会社の案内を除いてから4枠を配分。同一店舗の重複や非公開店は掲載しない。
+// 掲載中の全スポンサーを登録順に扱い、同一店舗の重複と非公開店を除く。
 export function getActiveSponsors(today = new Date()): Sponsor[] {
   const published = new Set(
     loadBusinessDataset()
@@ -197,8 +191,7 @@ export function getActiveSponsors(today = new Date()): Sponsor[] {
   const seen = new Set<string>();
   return currentCampaigns(today)
     .filter((s) => {
-      if (s.id === operatorServiceId || (s.linkedBusinessId && !published.has(s.linkedBusinessId)))
-        return false;
+      if (s.linkedBusinessId && !published.has(s.linkedBusinessId)) return false;
       const key = s.linkedBusinessId ?? s.id;
       if (seen.has(key)) return false;
       seen.add(key);
