@@ -1,14 +1,15 @@
 /* Shared magazine design: white, navy, and restrained gold. */
 :root {
-  --color-bg: #fafaf8;
+  --color-bg: #faf8f3;
   --color-surface: #fff;
   --color-text: #343b43;
   --color-text-muted: #5f6b76;
-  --color-accent: #24364b;
+  --color-accent: #20364b;
   --color-accent-soft: #edf0f3;
   --color-border: #dcd8d0;
   --color-gold: #a77a36;
-  --font-family-base: 'Hiragino Kaku Gothic ProN', Meiryo, system-ui, sans-serif;
+  --font-family-base:
+    'Hiragino Kaku Gothic ProN', Meiryo, 'Noto Sans CJK JP', system-ui, sans-serif;
   --font-size-base: 17px;
   --line-height-base: 1.8;
   --space-2: 0.5rem;
@@ -190,7 +191,7 @@ input:focus-visible {
   border: 1px solid var(--color-border);
   padding: 10px;
   min-width: 240px;
-  box-shadow: 0 6px 20px #24364b12;
+  box-shadow: 0 6px 20px #20364b12;
 }
 .site-header__dropdown[data-open] .site-header__dropdown-menu {
   display: flex;
@@ -210,7 +211,7 @@ input:focus-visible {
   margin: 28px auto 48px;
   padding: 0 24px;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 200px;
+  grid-template-columns: var(--columns);
   grid-template-areas: 'rail-left main rail-right';
   gap: 24px;
   align-items: start;
@@ -233,72 +234,98 @@ input:focus-visible {
 .site-main--rest {
   grid-area: rest;
 }
+
+.page-shell {
+  --columns: 18% minmax(0, 1fr) 18%;
+  padding-inline: clamp(24px, 3.8vw, 60px);
+  gap: clamp(22px, 2.9vw, 46px);
+  margin-top: 36px;
+}
 .sponsor-group {
-  /* 四枠を同じグリッドで計算し、広告の文字量が違っても高さを揃える。 */
   display: grid;
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
-  grid-template-columns: subgrid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template-columns: var(--columns);
   grid-template-rows: repeat(2, 1fr);
-  row-gap: 22px;
+  column-gap: inherit;
+  row-gap: 24px;
   align-self: start;
   pointer-events: none;
 }
-.sponsor-carousel,
-.sponsor-rail {
-  display: contents;
-}
-.sponsor-controls {
-  display: none;
-}
-.sponsor-group .sponsor-card {
+.sponsor-group > a {
   pointer-events: auto;
 }
-.sponsor-rail--left > .sponsor-card {
+.sponsor-group > a:nth-child(odd) {
   grid-column: 1;
 }
-.sponsor-rail--right > .sponsor-card {
+.sponsor-group > a:nth-child(even) {
   grid-column: 3;
 }
-.sponsor-rail > .sponsor-card:first-child {
+body[data-home] .sponsor-group {
   grid-row: 1;
 }
-.sponsor-rail > .sponsor-card:last-child {
-  grid-row: 2;
+body[data-home] .site-main--rest {
+  grid-column: 1/-1;
+  max-width: none;
+  padding-inline: 0;
 }
-.sponsor-invitation {
-  max-width: 1392px;
-  margin: 0 auto;
-  padding: 32px 24px;
-  border-top: 1px solid var(--color-gold);
+.operator-service {
   display: flex;
-  justify-content: space-between;
+  gap: 1.25rem;
   align-items: center;
-  gap: 24px;
-}
-.sponsor-invitation h2 {
-  font-size: 25px;
-  margin: 3px 0 12px;
-}
-.sponsor-invitation p {
-  margin: 0;
-  font-size: 14px;
-}
-.sponsor-invitation .sponsor-invitation__eyebrow {
-  font-size: 12px;
-  color: #795820;
-  letter-spacing: 0.08em;
-}
-.sponsor-invitation > a {
-  flex: none;
-  border: 1px solid var(--color-gold);
-  color: #795820;
-  padding: 12px 20px;
+  justify-content: center;
+  margin: auto;
+  padding: 20px 24px;
+  background: #ede9e0;
+  color: var(--color-accent);
+  font-size: 15px;
   text-decoration: none;
-  font-size: 14px;
+}
+.operator-service span:first-child {
+  font-size: 13px;
+  color: #6b5431;
+}
+.operator-service strong {
+  font: 600 19px/1.5 var(--font-family-heading);
+}
+.operator-service:hover strong {
+  text-decoration: underline;
+}
+@media (min-width: 1000px) {
+  .site-header__inner {
+    padding: 18px clamp(18px, 3.8vw, 60px);
+    gap: 16px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .site-header__nav {
+    flex-basis: auto;
+    gap: clamp(14px, 1.8vw, 30px);
+    padding: 0;
+    border: 0;
+    margin: 0;
+    font-size: clamp(14px, 1.12vw, 16px);
+    font-weight: 600;
+  }
+  .site-header__sponsor {
+    order: 2;
+    margin: 0;
+    font-size: 14px;
+  }
+  .site-header__name {
+    font-size: clamp(21px, 1.87vw, 28px);
+  }
+  .site-header__subtitle {
+    display: none;
+  }
+}
+.site-header__brand-icon {
+  filter: grayscale(1) sepia(0.5) hue-rotate(160deg) saturate(2);
+}
+.site-header__sponsor:hover {
+  background: #f2ebe0;
 }
 .site-footer {
-  background: #24364b;
+  background: #20364b;
   color: #dce2e8;
   padding: 36px 24px;
   font-size: 14px;
@@ -383,7 +410,7 @@ body[data-design] .purpose-card.is-selected {
 }
 @media (max-width: 1199px) and (min-width: 1000px) {
   .page-shell {
-    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    --columns: 18% minmax(0, 1fr) 18%;
     gap: 18px;
     padding: 0 18px;
   }
@@ -404,69 +431,17 @@ body[data-design] .purpose-card.is-selected {
     padding: 0;
   }
   .sponsor-group {
-    container-type: inline-size;
-    display: block;
+    width: 100%;
     pointer-events: auto;
-    min-width: 0;
-    width: 100%;
-    border-block: 1px solid #dcd8d0;
-    background: #f8f5ef;
-    padding: 14px 0 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
   }
-  .sponsor-controls {
-    display: flex;
+  .sponsor-group > a:nth-child(even) {
+    grid-column: 2;
+  }
+  .operator-service {
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 0 16px 12px;
-  }
-  .sponsor-controls__label {
-    margin: 0;
-    color: #795820;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .sponsor-controls__buttons {
-    display: flex;
-    gap: 6px;
-  }
-  .sponsor-controls button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 6px 10px;
-    background: white;
-    border: 1px solid #b9a27c;
-    border-radius: 3px;
-    color: var(--color-accent);
-    font-size: 12px;
-  }
-  .sponsor-carousel {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    gap: 12px;
-    width: 100%;
-    padding: 4px 15% 8px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-inline: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .sponsor-carousel::-webkit-scrollbar {
-    display: none;
-  }
-  .sponsor-rail {
-    display: contents;
-  }
-  .sponsor-carousel .sponsor-card {
-    flex: 0 0 70cqw;
-    width: 70cqw;
-    min-width: 70cqw;
-    max-width: 70cqw;
-    scroll-snap-align: center;
-    height: auto;
+    gap: 6px 18px;
   }
   .site-header__nav {
     gap: 18px;
@@ -474,12 +449,6 @@ body[data-design] .purpose-card.is-selected {
   }
   .site-header__name {
     font-size: 24px;
-  }
-  .sponsor-invitation {
-    margin-inline: 24px;
-    padding-inline: 0;
-    flex-direction: column;
-    align-items: start;
   }
 }
 @media (max-width: 767px) {
@@ -574,31 +543,27 @@ body[data-design] .purpose-card.is-selected {
     padding: 0 20px;
   }
   .sponsor-group {
-    width: 100%;
+    padding-inline: 16px;
+    gap: 18px 14px;
   }
-  .sponsor-carousel {
-    padding-inline: 15cqw;
+  .operator-service {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 18px;
+    gap: 4px;
   }
-  .sponsor-carousel .sponsor-card {
-    flex-basis: 70cqw;
-    width: 70cqw;
-    min-width: 70cqw;
-    max-width: 70cqw;
+  .operator-service span:last-child {
+    grid-column: 2;
+    grid-row: 1/4;
+    font-size: 24px;
+  }
+  .operator-service span:nth-child(3) {
+    font-size: 13px;
   }
   .site-main h1 {
     font-size: 29px;
   }
-  .sponsor-invitation {
-    margin-inline: 20px;
-    padding-block: 25px;
-  }
-  .sponsor-invitation h2 {
-    font-size: 23px;
-  }
-  .sponsor-invitation > a {
-    width: 100%;
-    text-align: center;
-  }
+
   .site-footer {
     padding: 28px 20px;
   }
@@ -628,10 +593,11 @@ body[data-design] .purpose-card.is-selected {
     gap: 5px 20px;
   }
   body[data-home] .page-shell {
-    margin-top: 0;
+    margin-top: 22px;
   }
-  body[data-home] .site-main--before {
-    padding: 0;
+  body[data-home] .site-main--before,
+  body[data-home] .site-main--rest {
+    padding: 0 16px;
   }
 }
 @media (max-width: 359px) {

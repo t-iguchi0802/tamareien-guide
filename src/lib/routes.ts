@@ -9,6 +9,7 @@ import type { SiteRoute } from '../types/site';
  * 所有者: リード（src/lib/routes.ts は共有契約として扱う）
  */
 export const ROUTES = {
+  sponsors: { path: '/sponsors/', description: '石材店向け掲載案内' },
   top: { path: '/', description: 'トップ・困りごと別入口' },
   sekizaiten: { path: '/sekizaiten/', description: '周辺事業者の一覧・比較表' },
   hakajimai: { path: '/hakajimai/', description: '墓じまい・墓石撤去の比較と見積項目' },
@@ -33,10 +34,19 @@ export const ROUTES = {
   access: { path: '/access/', description: '多磨霊園への行き方（電車・バス・車、門の選び方）' },
   guideHistory: { path: '/guide/history/', description: '多磨霊園の歴史（1923年開園の経緯）' },
   guideFamousGraves: { path: '/guide/famous-graves/', description: '多磨霊園に眠る著名人ガイド' },
-  guideMitamado: { path: '/guide/mitamado/', description: '多磨霊園みたま堂の利用案内・納骨・墓参' },
-  guideJumokuso: { path: '/guide/jumokuso/', description: '多磨霊園の樹木葬・樹林型合葬埋蔵施設ガイド' },
+  guideMitamado: {
+    path: '/guide/mitamado/',
+    description: '多磨霊園みたま堂の利用案内・納骨・墓参',
+  },
+  guideJumokuso: {
+    path: '/guide/jumokuso/',
+    description: '多磨霊園の樹木葬・樹林型合葬埋蔵施設ガイド',
+  },
   guideGassou: { path: '/guide/gassou/', description: '多磨霊園の合葬埋蔵施設ガイド' },
-  guideApplication: { path: '/guide/application/', description: '多磨霊園の募集・申込・抽選・倍率ガイド' },
+  guideApplication: {
+    path: '/guide/application/',
+    description: '多磨霊園の募集・申込・抽選・倍率ガイド',
+  },
   guideCost: { path: '/guide/cost/', description: '多磨霊園の費用・使用料・管理料ガイド' },
   guideProcedures: {
     path: '/guide/procedures/',

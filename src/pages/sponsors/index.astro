@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig } from '../../lib/siteConfig';
+import { getBusinesses } from '../../lib/data';
+const email = siteConfig.contact.contactEmail;
+const subject = encodeURIComponent('多磨霊園 お墓ガイド｜自社の掲載見本について');
+const body = encodeURIComponent(
+  [
+    '店舗名：',
+    'ご担当者名：',
+    'ご連絡先：',
+    '紹介したい仕事：',
+    '公式サイト（任意）：',
+    'ご質問：',
+  ].join('\n'),
+);
+---
+
+<BaseLayout
+  title="石材店の皆さまへ｜多磨霊園 お墓ガイド"
+  description="多磨霊園周辺の石材店向けに、写真付きの掲載見本と店舗紹介の流れ、月次のご報告についてご案内します。"
+>
+  <Fragment slot="beforeSponsor">
+    <p class="kicker">多磨霊園周辺の石材店の皆さまへ</p>
+    <h1>お店の名前と一緒に、<br />仕事ぶりが伝わる一枚を。</h1>
+    <p>
+      お墓に文字を刻むとき、どこに気を配っていますか。お掃除のあと、遠方のご家族に何をお伝えしていますか。お店が大切にしていることを、写真と言葉でご紹介します。
+    </p>
+    <section class="example" aria-labelledby="sample">
+      <div class="photo" role="img" aria-label="石材と道具のイメージ"></div>
+      <div class="copy">
+        <b>PR掲載見本 ｜ 文字彫刻</b>
+        <h2 id="sample">先に刻まれた文字と、<br />並べて美しく。</h2>
+        <p>追加の文字彫りでは、書体や字の間隔を確かめ、仕上がりを原稿でご確認いただきます。</p>
+        <small>掲載例です。写真・文章はイメージです。</small>
+      </div>
+    </section>
+  </Fragment>
+  <section>
+    <h2>掲載すると、どこに表示されますか</h2>
+    <dl>
+      <dt>通常の一覧掲載</dt><dd>
+        多磨霊園周辺の{
+          getBusinesses().length
+        }社について、所在地・連絡先・対応内容などを公開情報に基づいて掲載しています。
+      </dd>
+      <dt>写真付きの広告と店舗紹介</dt><dd>
+        広告は最大4枠。パソコンでは本文の左右、スマートフォンでは本文中に掲載します。広告からお店の紹介ページへ、さらに施工事例や電話、公式サイトへとご案内します。
+      </dd>
+      <dt>目的に合うお店を探している方へ</dt><dd>
+        選んだ条件すべてに対応する契約店は、検索結果の先頭に「PR」と表示します。通常の掲載順や対応内容の確認基準は変わりません。
+      </dd>
+    </dl>
+    <h2>掲載までの流れ</h2>
+    <ol>
+      <li>店名と紹介したい仕事をメールでお知らせください。</li><li>
+        写真や掲載内容、料金、掲載期間をご相談します。
+      </li><li>見本をご確認いただき、合意後に掲載を開始します。</li>
+    </ol>
+    <h2>毎月、反応をお知らせします</h2>
+    <p>
+      広告が表示された回数とクリック数を月に一度ご報告します。電話ボタンのクリックは実際の通話件数や成約件数とは区別します。
+    </p>
+    {
+      email && (
+        <div class="inquiry">
+          <>
+            <a
+              href={`mailto:${email}?subject=${subject}&body=${body}`}
+              data-event="sponsor_inquiry_click"
+            >
+              自社の掲載見本を相談する →
+            </a>
+            <p>メールでのお問い合わせ {email}</p>
+          </>
+        </div>
+      )
+    }
+  </section>
+  <a href="/about/#ad-policy-heading">掲載方針と情報の訂正について</a>
+</BaseLayout>
+<style>
+  .kicker,
+  .copy b {
+    color: #805923;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+  h1 {
+    margin: 10px 0 18px;
+  }
+  p {
+    margin: 0 0 18px;
+  }
+  .example {
+    background: #ede8dd;
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    margin-top: 26px;
+  }
+  .photo {
+    background: url('/images/editorial/magazine-scenes.webp') 100% 100% / max(202%, 830px) auto;
+    min-height: 225px;
+  }
+  .copy {
+    padding: 24px;
+  }
+  .copy p {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .copy h2 {
+    font-size: clamp(21px, 1.8vw, 26px);
+    margin: 8px 0 14px;
+  }
+  small {
+    font-size: 13px;
+    color: #635644;
+  }
+  h2 {
+    font-size: clamp(21px, 1.8vw, 26px);
+    margin: 26px 0 12px;
+  }
+  dt {
+    font-weight: 700;
+    color: var(--color-accent);
+    border-top: 1px solid var(--color-border);
+    padding-top: 16px;
+  }
+  dd {
+    margin: 4px 0 16px;
+  }
+  ol {
+    padding-left: 1.55em;
+  }
+  .inquiry {
+    margin: 28px 0;
+    text-align: center;
+    background: #eee9df;
+    padding: 24px 12px;
+  }
+  .inquiry a {
+    padding: 14px 22px;
+    display: inline-block;
+    color: white;
+    background: var(--color-accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .inquiry p {
+    font-size: 14px;
+    margin: 12px 0 0;
+  }
+  @media (max-width: 700px) {
+    .example {
+      display: block;
+    }
+    .photo {
+      min-height: 0;
+      aspect-ratio: 2;
+      background-size: 202% auto;
+    }
+    .copy {
+      padding: 18px;
+    }
+    .inquiry a {
+      padding: 12px;
+    }
+  }
+</style>

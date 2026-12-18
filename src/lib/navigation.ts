@@ -57,6 +57,7 @@ export const OPERATOR_NAV: NavLinkItem[] = [
   { label: '運営者情報', path: ROUTES.operator.path },
   { label: '情報源・最終確認日', path: ROUTES.sources.path },
   { label: 'プライバシーポリシー', path: ROUTES.privacy.path },
+  { label: '石材店の皆さまへ', path: ROUTES.sponsors.path },
 ];
 
 /** フッター最上部、常時表示の主要リンク4本。 */
@@ -104,7 +105,7 @@ export const FOOTER_NAV_GROUPS: FooterNavGroup[] = [
     label: '運営',
     items: [
       { label: '運営者・掲載情報', path: ROUTES.about.path },
-      { label: 'スポンサー掲載について', path: `${ROUTES.about.path}#sponsor-info-heading` },
+      { label: 'スポンサー掲載について', path: ROUTES.sponsors.path },
       { label: '運営者情報', path: ROUTES.operator.path },
       { label: '情報源・最終確認日', path: ROUTES.sources.path },
       { label: 'プライバシーポリシー', path: ROUTES.privacy.path },

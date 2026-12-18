@@ -1,430 +1,180 @@
 ---
-/**
- * 広告スポンサー枠（1枠）。旧SponsorSlot.astroを改名・再設計した
- * 共通コンポーネント（2026-09-02、「スポンサー広告の全面再設計」対応）。
- *
- * 3種類の表示を、渡された`sponsor`の中身だけで自動的に出し分ける
- * （呼び出し側・他ページは変更不要。今後スポンサーが増えても、
- * データ（`src/data/sponsors.json`）に画像・見出し・CTAを追加するだけで
- * 同水準の広告を追加できる）:
- * - `sponsor === null`（契約なし）: 「広告」ラベル＋「スポンサー枠」の
- *   プレースホルダー（`.sponsor-card--empty`）。
- * - `sponsor.image`あり: 写真を主役にした広告クリエイティブ
- *   （`.sponsor-card--photo`）。カード全体が1つの`<a>`（キーボード操作・
- *   focus-visible対応、CTAとカードの二重リンクを作らないための設計）。
- * - `sponsor.image`なし: 従来どおりロゴ・要約のみの簡易表示
- *   （`.sponsor-card--simple`）。
- *
- * - 4枠は常に同じ大きさ・同じ扱いで、埋まっている枠を優先表示したり
- *   強調したりしない（呼び出し側もdisplayOrder以外で並べ替えない）。
- * - この独立広告枠自体は検索条件・絞り込み結果を参照しない。サービス条件
- *   検索時のスポンサー契約店先頭表示はBusinessCard/ServiceFilter側で扱う。
- * - 計測: 実際にスポンサーが入っている枠のリンクにのみ
- *   `data-event="sponsor_click"` を付与する（空枠はリンクを持たないため
- *   計測対象にならない）。表示回数（sponsor_impression）は呼び出し側
- *   （BaseLayout.astro）のIntersectionObserverが、ルート要素の
- *   `data-sponsor-id`を対象に送信する。写真付き広告はルート要素自身が
- *   `<a>`のため、id属性は1要素にのみ存在する（二重カウントの余地がない）。
- * - 外部リンクには `rel="noopener sponsored"` を付与する。
- *
- * ルート要素は`<aside>`ではなく`<div>`/`<a>`にしている。`<aside>`は
- * 既定でcomplementaryランドマークになり、4枠とも同名（無名）の
- * ランドマークが並ぶ状態はaxeの`landmark-unique`に抵触する
- * （実機検証で検出・修正）。呼び出し側の`<aside class="sponsor-group">`に
- * `aria-label="広告"`を付けているため、個々の枠をランドマーク化する
- * 必要はない。
- *
- * サイズ方針（2026-09-02）: PC幅でのカード高さは、写真付き広告を基準に
- * 約390〜430px（写真約140〜170px＋本文約220〜250px）を目安にする
- * （`src/layouts/BaseLayout.astro`の`.sponsor-card`min-height上書き
- * 参照）。固定height・テキストの強制1行化はせず、min-heightと
- * 十分な余白で自然に収まる分量（見出し・キャッチコピー・タグ3つ・
- * サービス名・CTA）を前提にしている。写真は`aspect-ratio: 3 / 2`・
- * `object-fit: cover`で、カード幅に応じて自然な高さになる。
- *
- * スマートフォン表示の修正（2026-09-02、「スマートフォン表示のスポンサー
- * 領域を修正」対応）:
- * - 空枠（`.sponsor-card--empty`）を、単なる「広告／スポンサー枠」の
- *   プレースホルダーから、写真付き広告と同じ構成（ビジュアル領域→
- *   広告ラベル→見出し→説明→CTA）を持つ「スポンサー募集」カードへ
- *   刷新した。ビジュアル領域には、架空のロゴ・企業名・写真を使わず、
- *   サイトの配色に合う抽象的なグラデーション＋控えめな写真プレース
- *   ホルダーアイコン（「ここに写真が入ります」を示す一般的な絵柄）を
- *   使う。CTA「掲載について見る」は、実在する`/about/`の
- *   スポンサー掲載案内セクション（#sponsor-info-heading）へのリンクで、
- *   sponsor_click等の計測対象にはしない（実際の広告契約ではないため。
- *   `sponsor_click`のパラメータ契約は変更していない）。
- * - 実広告・スポンサー募集カードとも、ビジュアル領域を同じ
- *   `aspect-ratio: 3 / 2`にそろえ、4枠の高さが視覚的にも構造的にも
- *   そろうようにした。
- * - 対応内容（serviceTags）は、480px超では従来どおり3つのタグ表示、
- *   480px以下では「相続・空き家・見守り」のような1行の文字列表示に
- *   切り替える（3つのタグが2段に折り返して縦に間延びするのを防ぐ。
- *   マークアップは両方を出力し、CSSの`display`だけで出し分ける
- *   —既存の「モバイルカード／PC表」の出し分けパターンと同じ考え方）。
- */
-import '../../styles/tokens.css';
 import type { SponsorCardProps } from '../../types/components';
-
-type Props = SponsorCardProps;
-const { sponsor, position, pageCategory } = Astro.props;
-
-const ctaLabel = sponsor?.ctaLabel ?? 'サイトを見る';
-const headline = sponsor?.headline ?? sponsor?.name ?? '';
-const sponsorTheme = sponsor?.id === 'sunarrows_mitaka_anshin' ? 'mitaka-kurashi' : undefined;
+import { getBusinesses } from '../../lib/data';
+interface Props extends SponsorCardProps {
+  topic: { tag: string; title: string; path: string; scene: string };
+}
+const { sponsor, position, pageCategory, topic } = Astro.props;
+const business = sponsor?.linkedBusinessId
+  ? getBusinesses().find((b) => b.id === sponsor.linkedBusinessId)
+  : null;
+const path = business ? `/sponsors/${business.slug}/` : null;
+const profile = path === Astro.url.pathname ? null : path;
+const fallbackScene = {
+  'left-1': 'tools',
+  'right-1': 'flower',
+  'left-2': 'autumn',
+  'right-2': 'book',
+};
+const href = profile ?? sponsor?.destinationUrl ?? topic.path;
+const external = !!sponsor && !profile;
+const heading = sponsor
+  ? sponsor.tagline || (sponsor.headline !== sponsor.name && sponsor.headline) || sponsor.summary
+  : topic.title;
 ---
 
-{
-  !sponsor ? (
-    <a
-      class="sponsor-card sponsor-card--empty"
-      data-sponsor-card
-      data-slot-position={position}
-      data-page-category={pageCategory}
-      href="/about/#sponsor-info-heading"
-    >
-      <div class="sponsor-card__media sponsor-card__media--recruit">
-        <span class="sponsor-card__eyebrow sponsor-card__eyebrow--on-photo">広告</span>
-        <span
-          class:list={[
-            'sponsor-card__recruit-scene',
-            {
-              'sponsor-card__recruit-scene--tools': position === 'right-1',
-              'sponsor-card__recruit-scene--park': position === 'right-2',
-            },
-          ]}
-          aria-hidden="true"
-        />
-        <span class="sponsor-card__image-note">イメージ</span>
-      </div>
-      <div class="sponsor-card__body">
-        <p class="sponsor-card__headline">スポンサー募集中</p>
-        <p class="sponsor-card__tagline">多磨霊園周辺の事業者さまへ</p>
-        <span class="sponsor-card__cta">
-          掲載について見る
-          <svg
-            class="sponsor-card__cta-arrow"
-            width="16"
-            height="16"
-            viewBox="0 0 20 20"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M5 3 L14 10 L5 17"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-      </div>
-    </a>
-  ) : sponsor.image ? (
-    <a
-      class="sponsor-card sponsor-card--photo"
-      data-sponsor-card
-      data-sponsor-id={sponsor.id}
-      data-sponsor-name={sponsor.name}
-      data-campaign-id={sponsor.campaignId}
-      data-slot-position={position}
-      data-page-category={pageCategory}
-      href={sponsor.destinationUrl}
-      target="_blank"
-      rel="noopener sponsored"
-      data-event="sponsor_click"
-      data-brand-theme={sponsorTheme}
-    >
-      <div class="sponsor-card__media">
+<a
+  class="feature"
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={sponsor ? 'sponsored noopener noreferrer' : undefined}
+  data-sponsor-card={sponsor ? '' : undefined}
+  data-sponsor-id={sponsor?.id}
+  data-sponsor-name={sponsor?.name}
+  data-campaign-id={sponsor?.campaignId}
+  data-slot-position={position}
+  data-page-category={pageCategory}
+  data-event={sponsor ? 'sponsor_click' : 'internal_guide_link_click'}
+  data-destination={sponsor ? undefined : topic.path}
+>
+  <span class="visual" data-scene={sponsor ? fallbackScene[position] : topic.scene}>
+    {
+      sponsor?.image && (
         <img
-          class="sponsor-card__photo"
           src={sponsor.image}
-          alt={sponsor.imageAlt}
+          width="480"
+          height="300"
+          alt={sponsor.imageAlt || ''}
           loading="lazy"
-          width="600"
-          height="400"
         />
-        <span class="sponsor-card__eyebrow sponsor-card__eyebrow--on-photo">広告</span>
-        {sponsor.imageIsPlaceholder && <span class="sponsor-card__image-note">イメージ</span>}
-      </div>
-      <div class="sponsor-card__body">
-        {sponsor.area && <span class="sponsor-card__area">{sponsor.area}</span>}
-        <p class="sponsor-card__headline">{headline}</p>
-        {sponsor.tagline && <p class="sponsor-card__tagline">{sponsor.tagline}</p>}
-        {sponsor.byline && <p class="sponsor-card__byline">{sponsor.byline}</p>}
-        {sponsor.highlight && <p class="sponsor-card__highlight">{sponsor.highlight}</p>}
-        {sponsor.serviceTags && sponsor.serviceTags.length > 0 && (
-          <>
-            <ul class="sponsor-card__tags">
-              {sponsor.serviceTags.map((tag) => (
-                <li>{tag}</li>
-              ))}
-            </ul>
-            {/* 480px以下だけで表示する1行版（タグ3つの2段折り返しを避ける）。
-                CSSのdisplayだけで出し分け、内容はサーバー側で1回だけ生成する。 */}
-            <p class="sponsor-card__tags-inline">{sponsor.serviceTags.join('・')}</p>
-          </>
-        )}
-        {!sponsor.byline && <p class="sponsor-card__name">{sponsor.name}</p>}
-        <span class="sponsor-card__cta">
-          {ctaLabel}
-          <svg
-            class="sponsor-card__cta-arrow"
-            width="16"
-            height="16"
-            viewBox="0 0 20 20"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M5 3 L14 10 L5 17"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-      </div>
-    </a>
-  ) : (
-    <div
-      class="sponsor-card sponsor-card--simple"
-      data-sponsor-card
-      data-sponsor-id={sponsor.id}
-      data-sponsor-name={sponsor.name}
-      data-campaign-id={sponsor.campaignId}
-      data-slot-position={position}
-      data-page-category={pageCategory}
-      data-brand-theme={sponsorTheme}
-    >
-      <p class="sponsor-card__eyebrow">広告</p>
-      <div class="sponsor-card__filled">
-        {sponsor.logoUrl && (
-          <img
-            class="sponsor-card__logo"
-            src={sponsor.logoUrl}
-            alt=""
-            loading="lazy"
-            width="32"
-            height="32"
-          />
-        )}
-        <p class="sponsor-card__name">{sponsor.name}</p>
-        <p class="sponsor-card__summary">{sponsor.summary}</p>
-        <a
-          class="sponsor-card__link"
-          href={sponsor.destinationUrl}
-          target="_blank"
-          rel="noopener sponsored"
-          data-event="sponsor_click"
-          data-sponsor-id={sponsor.id}
-          data-sponsor-name={sponsor.name}
-          data-campaign-id={sponsor.campaignId}
-          data-slot-position={position}
-          data-page-category={pageCategory}
-        >
-          {ctaLabel}
-          <span class="sr-only">（外部サイトを新しいタブで開きます）</span>
-        </a>
-      </div>
-    </div>
-  )
-}
-
+      )
+    }
+    {sponsor && <span class="ad">PR</span>}
+    {sponsor && (!sponsor.image || sponsor.imageIsPlaceholder) && <small>イメージ</small>}
+  </span>
+  <span class="category">{sponsor?.name ?? topic.tag}</span>
+  <strong>{heading}</strong>
+  <span class="next"
+    >{
+      profile
+        ? 'お店の仕事を見る'
+        : (sponsor?.ctaLabel ?? (sponsor ? 'サイトを見る' : '詳しく読む'))
+    }
+    <span aria-hidden="true">{external ? '↗' : '→'}</span></span
+  >
+</a>
 <style>
-  .sponsor-card {
+  .feature {
     display: flex;
-    flex-direction: column;
     min-width: 0;
-    width: 100%;
-    border: 1px solid var(--color-gold);
-    background: white;
-    color: var(--color-text);
+    flex-direction: column;
     text-decoration: none;
-    border-radius: 3px;
-    overflow: hidden;
-    box-shadow: 0 4px 15px #24364b06;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-accent);
+    overflow-wrap: anywhere;
   }
-  .sponsor-card:hover {
-    box-shadow: 0 5px 20px #24364b15;
-  }
-  .sponsor-card__media {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1.55;
-    overflow: hidden;
-    background: #ece9e3;
-  }
-  .sponsor-card__photo {
-    width: 100%;
-    height: 100%;
+  .visual {
     display: block;
-    object-fit: cover;
-    object-position: center 25%;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.68;
+    background: var(--color-stone-surface);
+    isolation: isolate;
   }
-  .sponsor-card__recruit-scene {
+  .visual:before {
+    content: '';
     position: absolute;
     inset: 0;
-    background: url('/images/editorial/magazine-scenes.webp') 100% 0 / 200% 200%;
+    z-index: -1;
+    background: url('/images/editorial/magazine-scenes.webp') 0 0 / 202% auto;
+    transition: transform 0.45s;
   }
-  .sponsor-card__recruit-scene--tools {
+  .visual[data-scene='green']:before {
+    background-image: url('/images/editorial/seasonal-scenes.webp');
+    background-position: 100% 0;
+  }
+  .visual[data-scene='flower']:before {
+    background-position: 100% 0;
+  }
+  .visual[data-scene='tools']:before {
     background-position: 100% 100%;
   }
-  .sponsor-card__recruit-scene--park {
-    background-position: 0 0;
+  .visual[data-scene='book']:before {
+    background-position: 0 100%;
   }
-  .sponsor-card__eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: #795820;
-    margin: 0;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s;
   }
-  .sponsor-card__eyebrow--on-photo {
+  .feature:hover img {
+    transform: scale(1.045);
+  }
+  .feature:hover .visual:before {
+    transform: scale(1.045);
+  }
+  .ad,
+  small {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    background: #24364be8;
     color: white;
-    padding: 2px 8px;
+    background: var(--color-accent);
+    font: 600 13px/1.6 var(--font-family-base);
+    top: 0;
+    left: 0;
+    letter-spacing: 0.08em;
+    padding: 4px 11px;
   }
-  .sponsor-card__image-note {
-    position: absolute;
-    bottom: 5px;
-    right: 5px;
-    background: #fffe;
-    color: #59616b;
-    font-size: 10px;
-    padding: 1px 5px;
-  }
-  .sponsor-card__body {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 14px;
-    flex: 1;
-  }
-  .sponsor-card__headline {
-    font: 600 20px/1.5 var(--font-family-heading);
-    color: var(--color-accent);
-    margin: 0;
-  }
-  .sponsor-card__area {
+  small {
+    inset: auto 0 0 auto;
+    background: #162230bb;
     font-size: 11px;
-    color: #795820;
+    padding: 1px 4px;
   }
-  .sponsor-card__tagline {
-    font-size: 13px;
-    line-height: 1.7;
-    margin: 0;
+  .category {
+    color: #835c24;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    margin: 12px 0 5px;
   }
-  .sponsor-card__byline,
-  .sponsor-card__name {
-    font-size: 12px;
-    margin: 0;
-    color: var(--color-text-muted);
+  strong {
+    font: 600 clamp(17px, 1.34vw, 21px)/1.55 var(--font-family-heading);
+    text-wrap: pretty;
   }
-  .sponsor-card__highlight {
-    font-size: 12px;
-    line-height: 1.6;
-    margin: 0;
-    background: #f5f2eb;
-    border-left: 2px solid var(--color-gold);
-    padding: 6px 8px;
-  }
-  .sponsor-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .sponsor-card__tags li {
-    font-size: 11px;
-    background: #f1eee7;
-    padding: 2px 6px;
-  }
-  .sponsor-card__tags-inline {
-    display: none;
-  }
-  .sponsor-card__cta,
-  .sponsor-card__link {
+  .next {
+    margin-top: auto;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    background: var(--color-accent);
-    color: white;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px 8px;
-    text-decoration: none;
-    margin-top: auto;
-    border-radius: 2px;
-  }
-  .sponsor-card:hover .sponsor-card__cta {
-    background: #38516b;
-  }
-  .sponsor-card__cta-arrow {
-    width: 12px;
-    height: 12px;
-  }
-  .sponsor-card--simple {
-    padding: 16px;
-    gap: 10px;
-  }
-  .sponsor-card__filled {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    flex: 1;
-  }
-  .sponsor-card__summary {
+    justify-content: space-between;
+    padding: 10px 0;
     font-size: 14px;
-    margin: 0;
   }
-  .sponsor-card__logo {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
+  .next span {
+    color: #906129;
+    font: 22px/1 serif;
+    transition: transform 0.2s;
   }
-  @media (max-width: 999px) {
-    .sponsor-card__media {
-      aspect-ratio: 2.15;
+  .feature:hover .next span {
+    transform: translateX(-4px);
+  }
+  .feature:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 600px) {
+    strong {
+      font-size: clamp(15px, 4.1vw, 18px);
     }
-    .sponsor-card__body {
-      padding: 12px 14px;
-      gap: 5px;
+    .category,
+    .next {
+      font-size: 13px;
     }
-    .sponsor-card__headline {
-      font-size: 21px;
+    .category {
+      margin: 8px 0 4px;
     }
-    .sponsor-card__tags {
-      display: none;
-    }
-    .sponsor-card__tags-inline {
-      display: block;
-      font-size: 11px;
-      margin: 0;
-      color: var(--color-text-muted);
-    }
-    .sponsor-card__cta {
-      margin-top: 7px;
-    }
-    .sponsor-card__area {
-      display: none;
-    }
-    .sponsor-card--empty .sponsor-card__body {
-      justify-content: flex-start;
-    }
-    .sponsor-card--empty .sponsor-card__cta {
-      margin-top: auto;
+    .visual {
+      aspect-ratio: 1.54;
     }
   }
 </style>

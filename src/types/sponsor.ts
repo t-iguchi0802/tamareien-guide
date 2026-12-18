@@ -46,6 +46,8 @@ export interface Sponsor {
   summary: string;
   /** 対応内容を示す短いタグ（例:["相続","空き家","見守り"]）。写真付き広告でのみ使う。 */
   serviceTags?: string[];
+  /** 店舗から提供された掲載用の施工事例 */
+  work?: { title: string; description: string; image: string; imageAlt: string }[];
   /** 対応地域を示す短いラベル（例:「三鷹市周辺」）。 */
   area?: string;
   /** 広告写真（`public/`からの絶対パス）。省略時は画像なしの簡易表示になる。 */

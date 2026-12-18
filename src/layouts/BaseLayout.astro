@@ -164,7 +164,7 @@ import '../styles/tokens.css';
 import '../styles/site.css';
 import { siteConfig } from '../lib/siteConfig';
 import { ROUTES } from '../lib/routes';
-import { getActiveSponsors } from '../lib/data';
+import { getActiveSponsors, getOperatorService } from '../lib/data';
 import { resolvePageCategory } from '../lib/analytics/pageCategory';
 import {
   buildCanonicalUrl,
@@ -249,7 +249,11 @@ const webSiteJsonLd = buildWebSiteJsonLd();
 const breadcrumbJsonLd =
   breadcrumbs && breadcrumbs.length > 0 ? buildBreadcrumbListJsonLd(breadcrumbs) : null;
 const currentPathname = Astro.url.pathname;
+const isPreview =
+  import.meta.env.MODE === 'preview' ||
+  process.env.WORKERS_CI_BRANCH === 'codex/tama-editorial-preview-20261218';
 
+const own = getOperatorService();
 const sponsors = getActiveSponsors();
 const sponsorSlots: [
   (typeof sponsors)[number] | null,
@@ -269,7 +273,7 @@ const hasBeforeSponsor = Astro.slots.has('beforeSponsor');
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#24364b" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {(noindex || isPreview) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
@@ -302,7 +306,7 @@ const hasBeforeSponsor = Astro.slots.has('beforeSponsor');
       ))
     }
 
-    <GaTag />
+    {!isPreview && <GaTag />}
   </head>
   <body data-design="magazine" data-home={currentPathname === '/' ? 'true' : undefined}>
     <a class="skip-link" href="#main-content">本文へスキップ</a>
@@ -322,8 +326,8 @@ const hasBeforeSponsor = Astro.slots.has('beforeSponsor');
             <span class="site-header__subtitle">{siteConfig.subtitle}</span>
           </span>
         </a>
-        <a class="site-header__sponsor" href="/about/#sponsor-info-heading"
-          >スポンサー掲載のご案内 <span aria-hidden="true">→</span></a
+        <a class="site-header__sponsor" href={ROUTES.sponsors.path}
+          >石材店の皆さまへ <span aria-hidden="true">→</span></a
         >
         <input type="checkbox" id="nav-toggle" class="site-header__nav-checkbox" />
         <label for="nav-toggle" class="site-header__nav-toggle-label">
@@ -464,18 +468,26 @@ const hasBeforeSponsor = Astro.slots.has('beforeSponsor');
       )
     }
 
-    <section class="sponsor-invitation" aria-labelledby="sponsor-invitation-heading">
-      <div>
-        <p class="sponsor-invitation__eyebrow">地域の事業者のみなさまへ</p><h2
-          id="sponsor-invitation-heading"
+    {
+      own && (
+        <a
+          class="operator-service"
+          href={own.destinationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-operator-service
         >
-          このまちで、相談先を探す人に届ける。
-        </h2><p>多磨霊園のお墓・墓参りに役立つ情報とともに、事業者のサービスをご紹介します。</p>
-      </div>
-      <a href="/about/#sponsor-info-heading"
-        >スポンサー掲載について <span aria-hidden="true">→</span></a
-      >
-    </section>
+          <>
+            <span>運営会社からのご案内</span>
+            <strong>{own.name}</strong>
+          </>
+          <>
+            <span>{own.tagline}</span>
+            <span aria-hidden="true">↗</span>
+          </>
+        </a>
+      )
+    }
     <footer class="site-footer">
       <div class="site-footer__inner">
         {
@@ -693,19 +705,6 @@ const hasBeforeSponsor = Astro.slots.has('beforeSponsor');
         );
 
         slots.forEach((slot) => observer.observe(slot));
-        roots.forEach((root) =>
-          new MutationObserver((records) => {
-            records.forEach((record) =>
-              record.addedNodes.forEach((node) => {
-                if (!(node instanceof HTMLElement)) return;
-                if (node.matches('[data-sponsor-id]')) observer.observe(node);
-                node
-                  .querySelectorAll<HTMLElement>('[data-sponsor-id]')
-                  .forEach((card) => observer.observe(card));
-              }),
-            );
-          }).observe(root, { childList: true, subtree: true }),
-        );
       })();
     </script>
   </body>

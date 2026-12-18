@@ -1,0 +1,109 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getActiveSponsors, getBusinesses } from '../../lib/data';
+import PhoneLink from '../../components/access/PhoneLink.astro';
+import OutboundLink from '../../components/access/OutboundLink.astro';
+import type { Business } from '../../types/business';
+import type { Sponsor } from '../../types/sponsor';
+
+export const getStaticPaths = (() => {
+  const shops = getBusinesses();
+  return getActiveSponsors().flatMap((sponsor) => {
+    const business = shops.find((b) => b.id === sponsor.linkedBusinessId);
+    return business ? [{ params: { slug: business.slug }, props: { sponsor, business } }] : [];
+  });
+}) satisfies GetStaticPaths;
+interface Props {
+  sponsor: Sponsor;
+  business: Business;
+}
+const { sponsor, business } = Astro.props;
+const { contact, location } = business;
+---
+
+<BaseLayout title={`${business.name}の仕事｜多磨霊園 お墓ガイド`} description={sponsor.summary}>
+  <Fragment slot="beforeSponsor">
+    <span class="pr">PR スポンサー店舗紹介</span>
+    <h1>{business.name}</h1>
+    {
+      sponsor.image && (
+        <figure>
+          <img src={sponsor.image} alt={sponsor.imageAlt || ''} width="960" height="540" />
+          {sponsor.imageIsPlaceholder && <figcaption>イメージ画像</figcaption>}
+        </figure>
+      )
+    }
+    {sponsor.tagline && <h2>{sponsor.tagline}</h2>}
+    <p>{sponsor.summary}</p>
+    <a href="#contact">このお店に相談する ↓</a>
+  </Fragment>
+  {
+    !!sponsor.work?.length && (
+      <section>
+        <h2>施工事例</h2>
+        {sponsor.work.map((item) => (
+          <article>
+            <img loading="lazy" src={item.image} width="960" height="540" alt={item.imageAlt} />
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </article>
+        ))}
+      </section>
+    )
+  }
+  <section id="contact">
+    <h2>店舗情報・ご相談</h2>
+    <p>{location.prefecture}{location.city}{location.addressLine}</p>
+    {contact.businessHours && <p>営業時間 {contact.businessHours}</p>}
+    {contact.closedDays && <p>定休日 {contact.closedDays}</p>}
+    <div class="contacts">
+      {
+        contact.phone && (
+          <PhoneLink businessId={business.id} businessName={business.name} phone={contact.phone} />
+        )
+      }
+      <OutboundLink
+        businessId={business.id}
+        businessName={business.name}
+        href={sponsor.destinationUrl}
+        label={sponsor.ctaLabel || '店舗のサイトへ'}
+        linkType={contact.websiteUrl === sponsor.destinationUrl ? 'official_site' : 'contact'}
+      />
+    </div>
+  </section>
+  <a href="/sekizaiten/">石材店の一覧に戻る</a>
+</BaseLayout>
+<style>
+  .pr {
+    color: white;
+    background: var(--color-accent);
+    display: inline-block;
+    padding: 3px 12px;
+    font-size: 14px;
+  }
+  h1 {
+    margin: 14px 0 22px;
+  }
+  figure {
+    margin: 0;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    font-size: 13px;
+  }
+  .contacts {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #contact {
+    border-block: 1px solid var(--color-border);
+    padding: 14px 0 30px;
+    margin: 20px 0;
+  }
+</style>

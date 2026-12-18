@@ -23,14 +23,18 @@
 import type { APIRoute } from 'astro';
 import { ROUTES } from '../lib/routes';
 import { buildCanonicalUrl } from '../lib/seo';
-import { getPublishedNewsArticles } from '../lib/data';
+import { getPublishedNewsArticles, getActiveSponsors, getBusinesses } from '../lib/data';
 
 export const GET: APIRoute = () => {
   const routeUrls = Object.values(ROUTES).map((route) => buildCanonicalUrl(route.path));
   const newsArticleUrls = getPublishedNewsArticles().map((article) =>
     buildCanonicalUrl(`/news/${article.slug}/`),
   );
-  const urls = [...routeUrls, ...newsArticleUrls];
+  const active = new Set(getActiveSponsors().map((s) => s.linkedBusinessId));
+  const profiles = getBusinesses()
+    .filter((b) => active.has(b.id))
+    .map((b) => buildCanonicalUrl(`/sponsors/${b.slug}/`));
+  const urls = [...routeUrls, ...newsArticleUrls, ...profiles];
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

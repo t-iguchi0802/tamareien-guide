@@ -50,7 +50,7 @@ const primaryOutbound = business.contact.websiteUrl
 
 <article
   id={`business-${business.id}`}
-  class:list={['business-card', { 'business-card--sponsored': isSponsored }]}
+  class="business-card"
   data-business-id={business.id}
   data-business-name={business.name}
   data-business-city={business.location.city}
@@ -61,7 +61,9 @@ const primaryOutbound = business.contact.websiteUrl
   <header class="business-card__header">
     {
       isSponsored && (
-        <p class="business-card__sponsor-badge" data-sponsor-result-badge>PR｜メインスポンサー</p>
+        <p class="business-card__sponsor-badge" data-sponsor-result-badge hidden>
+          PR｜メインスポンサー
+        </p>
       )
     }
     <h3 class="business-card__name">{business.name}</h3>
@@ -82,7 +84,11 @@ const primaryOutbound = business.contact.websiteUrl
         <p class="business-card__services">
           {confirmedServiceKeys.map((key, index) => (
             <>
-              {index > 0 && <span class="business-card__separator" aria-hidden="true">／</span>}
+              {index > 0 && (
+                <span class="business-card__separator" aria-hidden="true">
+                  ／
+                </span>
+              )}
               <span class="service-word" data-service-word={key}>
                 {COMPACT_SERVICE_LABELS[key]}
               </span>
@@ -91,13 +97,24 @@ const primaryOutbound = business.contact.websiteUrl
         </p>
       </div>
     ) : (
-      <p class="business-card__services business-card__services--none">対応項目は公開情報では未確認</p>
+      <p class="business-card__services business-card__services--none">
+        対応項目は公開情報では未確認
+      </p>
     )
   }
 
   {
-    isSponsored && business.summary && (
-      <p class="business-card__sponsor-summary">{business.summary}</p>
+    isSponsored && (
+      <a
+        class="business-card__sponsor-summary"
+        data-pr-detail
+        hidden
+        href={`/sponsors/${business.slug}/`}
+        data-event="internal_guide_link_click"
+        data-destination={`sponsor_profile:${business.id}`}
+      >
+        お店の仕事を見る →
+      </a>
     )
   }
 

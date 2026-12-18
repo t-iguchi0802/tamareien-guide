@@ -43,7 +43,10 @@ const httpUrlSchema = z.string().min(1).refine(isValidHttpUrl, 'http(s) URLで�
 const sitePathSchema = z
   .string()
   .min(1)
-  .refine((v) => v.startsWith('/') && !isValidHttpUrl(v), 'サイト内の絶対パス（例: "/images/..."）である必要があります');
+  .refine(
+    (v) => v.startsWith('/') && !v.startsWith('//') && !v.includes('\\') && !isValidHttpUrl(v),
+    'サイト内の絶対パス（例: "/images/..."）である必要があります',
+  );
 
 const sponsorSchema = z
   .object({
@@ -56,6 +59,17 @@ const sponsorSchema = z
     byline: z.string().min(1).optional(),
     highlight: z.string().min(1).optional(),
     summary: z.string().min(1),
+    work: z
+      .array(
+        z.object({
+          title: z.string().min(1),
+          description: z.string().min(1),
+          image: sitePathSchema,
+          imageAlt: z.string().min(1),
+        }),
+      )
+      .max(4)
+      .optional(),
     serviceTags: z.array(z.string().min(1)).optional(),
     area: z.string().min(1).optional(),
     image: sitePathSchema.optional(),
@@ -133,7 +147,9 @@ function validateSponsorBusinessLinks(dataset: SponsorDataset): void {
     }
   }
   if (errors.length > 0) {
-    throw new Error(`sponsors.json の事業者ID参照検証に失敗しました:\n${errors.map((e) => `  - ${e}`).join('\n')}`);
+    throw new Error(
+      `sponsors.json の事業者ID参照検証に失敗しました:\n${errors.map((e) => `  - ${e}`).join('\n')}`,
+    );
   }
 }
 
@@ -143,22 +159,17 @@ export function resetSponsorDatasetCache(): void {
 }
 
 /**
- * 今日時点で表示してよいスポンサーだけを、displayOrder順・最大4件で返す。
+ * 運営会社の案内も含め、ビルド時点で有効な掲載データを日本の日付で抽出。
  *
  * 「有効」の条件（すべて満たす場合のみ表示対象）:
  *   - active === true
  *   - periodStart が今日以前
  *   - periodEnd が null、または今日以降
  *
- * displayOrderは管理用の安定順であり、優先度・おすすめ順ではない
- * （data_dictionary.md 9章）。4件を超える有効スポンサーがあっても、
- * 「最大4社を同じ大きさ・同じ優先度で表示する」という表示要件のため
- * ここで先頭4件に切り詰める（どの4件になるかはdisplayOrderのみで決まり、
- * 内容による選別は行わない）。
  */
-export function getActiveSponsors(today: Date = new Date()): Sponsor[] {
+function currentCampaigns(today: Date): Sponsor[] {
   const { sponsors } = loadSponsorDataset();
-  const todayStr = today.toISOString().slice(0, 10);
+  const todayStr = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(today);
 
   return sponsors
     .filter((sponsor) => {
@@ -167,6 +178,31 @@ export function getActiveSponsors(today: Date = new Date()): Sponsor[] {
       if (sponsor.periodEnd !== null && sponsor.periodEnd < todayStr) return false;
       return true;
     })
-    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
+const operatorServiceId = 'sunarrows_mitaka_anshin';
+
+export function getOperatorService(today = new Date()) {
+  return currentCampaigns(today).find((s) => s.id === operatorServiceId);
+}
+
+// 運営会社の案内を除いてから4枠を配分。同一店舗の重複や非公開店は掲載しない。
+export function getActiveSponsors(today = new Date()): Sponsor[] {
+  const published = new Set(
+    loadBusinessDataset()
+      .businesses.filter((b) => b.listingStatus === 'publish')
+      .map((b) => b.id),
+  );
+  const seen = new Set<string>();
+  return currentCampaigns(today)
+    .filter((s) => {
+      if (s.id === operatorServiceId || (s.linkedBusinessId && !published.has(s.linkedBusinessId)))
+        return false;
+      const key = s.linkedBusinessId ?? s.id;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
     .slice(0, 4);
 }
